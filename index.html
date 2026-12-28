@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d100f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23131615'/%3E%3Ccircle cx='16' cy='15' r='9' fill='%23efcf8e'/%3E%3Ctext x='16' y='20' text-anchor='middle' font-size='14' font-family='Arial' font-weight='bold'%3E8%3C/text%3E%3C/svg%3E">
+<title>Baize · 8-Ball Billiards</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="table" tabindex="0" aria-label="Billiards table. Aim with left and right, set power with up and down, shoot with Space. H opens help."></canvas>
+  <div class="shade"></div>
+  <header>
+    <div class="brand">
+      <button id="mode" aria-label="New game and mode" title="New game and mode">
+        <svg viewBox="0 0 38 38" class="crest" aria-hidden="true">
+          <path d="M16.1 5.9a3.4 3.4 0 0 1 5.8 0l13 22.6a3.35 3.35 0 0 1-2.9 5H6a3.35 3.35 0 0 1-2.9-5Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <g fill="currentColor"><circle cx="19" cy="12.85" r="2.85"/><circle cx="15.45" cy="19.45" r="2.85"/><circle cx="22.55" cy="19.45" r="2.85"/><circle cx="11.9" cy="26.05" r="2.85"/><circle cx="19" cy="26.05" r="2.85"/><circle cx="26.1" cy="26.05" r="2.85"/></g>
+        </svg>
+        <span class="wordmark">Baize</span><span class="mode-name" id="modeName">8-Ball</span><i data-icon="down" data-size="15"></i>
+      </button>
+    </div>
+    <div id="score" role="status" aria-live="polite"></div>
+    <nav aria-label="Game controls">
+      <button id="sound" class="icon" data-icon="sound" title="Mute (M)" aria-label="Mute"></button>
+      <button id="help" class="icon" data-icon="help" title="How to play (H)" aria-label="How to play"></button>
+      <button id="settings" class="icon" data-icon="settings" title="Settings" aria-label="Settings"></button>
+      <button id="pause" class="icon" data-icon="pause" title="Pause (Esc)" aria-label="Pause"></button>
+    </nav>
+  </header>
+  <div id="status"></div>
+  <output id="notice" hidden></output>
+  <div id="assist" aria-label="Precise aim">
+    <button class="icon" id="ccw" aria-label="Aim left by 0.1 degrees" title="Aim left 0.1°" data-icon="left"></button>
+    <button class="icon" id="adjust" aria-label="Fine aim" title="Fine aim" data-icon="target"></button>
+    <button class="icon" id="cw" aria-label="Aim right by 0.1 degrees" title="Aim right 0.1°" data-icon="right"></button>
+  </div>
+  <footer>
+    <div class="panel">
+      <div id="views" role="group" aria-label="Camera view">
+        <button data-view="table" aria-pressed="true" title="Table view (1) · Press again to reset"><i data-icon="table" data-size="23"></i>Table</button>
+        <button data-view="cue" aria-pressed="false" title="Cue view (2)"><i data-icon="cue" data-size="23"></i>Cue</button>
+        <button data-view="top" aria-pressed="false" title="Overhead (3)"><i data-icon="top" data-size="23"></i>Overhead</button>
+      </div>
+      <div id="stroke">
+        <label for="power" id="powerBox"><span class="readout"><span>Power</span><strong id="powerValue">86%</strong></span>
+          <span class="scale"><input id="power" type="range" min="1" max="100" value="86" aria-label="Shot power"></span>
+        </label>
+        <button id="shoot" class="primary">Shoot <kbd>Space</kbd></button>
+      </div>
+      <div id="english">
+        <button id="elevation" title="Cue elevation (E)" aria-label="Adjust cue elevation"><span id="angle"><i data-icon="level" data-size="24"></i><b>4°</b></span><span>Elevation</span></button>
+        <button id="spin" title="Cue ball spin (S)" aria-label="Adjust cue ball spin"><span class="cue-ball"><b></b></span><span>Spin</span></button>
+      </div>
+    </div>
+    <div id="hints"></div>
+  </footer>
+  <section id="popover" hidden></section>
+  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <div id="unavailable" hidden><h1>3D graphics unavailable</h1><p>Open this file in Chrome with graphics acceleration enabled. If another game is running, close it and reload.</p></div>
+</main>
+<script src="vendor/three.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body></html>

@@ -1,0 +1,14 @@
+{
+  "name": "baize-billiards",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node bundle.js",
+    "start": "node server.js",
+    "phone": "node phone.js",
+    "calibrate": "node tests/calibrate.mjs",
+    "test:browser": "node tests/play.cjs"
+  }
+}
