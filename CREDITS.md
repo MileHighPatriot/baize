@@ -12,14 +12,14 @@ The six source pages identify these recordings as [CC0 1.0](https://creativecomm
 
 | Contributor and recording | Use in Baize |
 | --- | --- |
-| [csaszi · BILLIARD pool shots- CsG.wav](https://freesound.org/people/csaszi/sounds/350918/) | Three tip contacts, two ball contacts and two cushion contacts |
+| [csaszi · BILLIARD pool shots- CsG.wav](https://freesound.org/people/csaszi/sounds/350918/) | Three tip contacts, five ball contacts and three cushion contacts |
 | [Za-Games · billiard ball clack](https://freesound.org/people/Za-Games/sounds/539854/) | Ball contact |
 | [bsumusictech · Pool balls.wav](https://freesound.org/people/bsumusictech/sounds/62331/) | Ball contact |
 | [mccarthy@bedmas.com · pool-ball-bounce-off-rail.wav](https://freesound.org/people/mccarthy%40bedmas.com/sounds/42364/) | Cushion impact |
 | [ChloePieterse · Pool Ball Sinking](https://freesound.org/people/ChloePieterse/sounds/763601/) | Two drops |
 | [AmberdeMeillon · Pool_Table_Ball_Hit_Sink.WAV](https://freesound.org/people/AmberdeMeillon/sounds/443066/) | Pocket impact and drop |
 
-Short excerpts from the available preview recordings were trimmed, high-pass filtered, faded and level-matched. [samples.js](src/samples.js) contains 13 mono, 24 kHz, signed 16-bit PCM clips. [sound.js](src/sound.js) varies the selection and playback rate, pans by the on-screen event position, and scales brightness and gain with impact speed. Room tone, the short reverberation response and the speed-dependent rolling sound are synthesized from filtered noise. There is no music.
+Short excerpts from the available preview recordings were trimmed, high-pass filtered, faded and level-matched. [samples.js](src/samples.js) contains 17 mono clips at 24 kHz in signed 16-bit PCM. The newer takes come from the same CC0 recording by csaszi. [sound.js](src/sound.js) matches the initial energy of each impact family, shortens room tails and adds a quiet, filtered component from a ball tap to help cushion contacts carry on small speakers. Speed and the type of contact affect sample choice, brightness and intensity. Stereo position follows the view. The rolling texture is generated from band-limited noise, with the contribution of each moving ball weighted by speed. Room tone and short reverberation are synthesized. There is no music.
 
 ## Equipment, rules and physical data
 

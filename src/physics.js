@@ -3,7 +3,9 @@ import {R,D,X,Y,HEAD,NOSE,TIP_LIMIT,faces,pockets,pocketAt,nearFace,clamp,live} 
 // Parameters are in SI units. See PHYSICS.md for sources and calibration.
 const mass=.1701;
 export const P=Object.freeze({
-  mass, inertia:.4*mass*R*R, gravity:9.81, slide:.2, roll:.0113, spin:12.5,
+  mass, inertia:.4*mass*R*R, gravity:9.81, slide:.2,
+  // Medium-slow cloth. Use the full no-slip coast and axial spin decay.
+  roll:.014, spin:15,
   ballCOR:.961, ballFriction:.057, railCOR:.87, railFriction:.14, noseHeight:(NOSE-R)/R,
   cueMass:.54, tipCOR:.74, maxOffset:TIP_LIMIT, deflection:.046,
   minTipSpeed:.036, tipRange:6.8, powerExponent:1.54,
@@ -248,7 +250,7 @@ function compress(balls,log,orientation,left){
         if(log.first===null&&(!a.id||!b.id)){
           const target=a.id?a:b;log.first=target.id;log.firstX=target.x;
         }
-        log.events.push({type:'ball',id:a.id,other:b.id,speed:v,x:a.x,y:a.y,time:(log.ticks+1)*H-left+elapsed});
+        log.events.push({type:'ball',id:a.id,other:b.id,speed:v,x:a.x,y:a.y,otherX:b.x,otherY:b.y,time:(log.ticks+1)*H-left+elapsed});
       }
       impact(a,b,nx,ny,impulse);
     }
@@ -319,7 +321,7 @@ export function step(balls,log,orientation=true){
         if(log.first===null&&(!b.id||!o.id)){
           const target=b.id?b:o;log.first=target.id;log.firstX=target.x;
         }
-        log.events.push({type:'ball',id:b.id,other:o.id,speed:v,x:b.x,y:b.y,time});
+        log.events.push({type:'ball',id:b.id,other:o.id,speed:v,x:b.x,y:b.y,otherX:o.x,otherY:o.y,time});
       }
     }else{
       const {dx,dy,dist}=nearFace(f,b.x,b.y),nx=dx/dist,ny=dy/dist;

@@ -51,14 +51,14 @@ The shaft lifts over rails, chalk and nearby balls where possible. The interface
 
 ## Cloth and angular motion
 
-Values were selected using [David Alciatore's pool physics property ranges](https://drdavepoolinfo.com/faq/physics/physical-properties/). They represent one level, fairly quick cloth. Changing the cloth color changes only the finish.
+Values were selected using [David Alciatore's pool physics property ranges](https://drdavepoolinfo.com/faq/physics/physical-properties/). They represent a level, medium-slow cloth. Both rolling resistance and spin deceleration are near the upper end of those ranges. Changing the cloth color changes only the finish.
 
 | Input | Setting | Effect |
 | --- | --- | --- |
 | Gravity | 9.81 m/s² | Cloth normal load and pocket fall |
 | Sliding friction | 0.20 | Relative motion at the cloth burns off under a tangential force and torque |
-| Rolling resistance | 0.0113 | Deceleration of about 0.111 m/s² in pure roll |
-| Vertical spin deceleration | 12.5 rad/s² | Reduces sidespin toward zero without changing its sign |
+| Rolling resistance | 0.014 | Deceleration of about 0.137 m/s² in pure roll |
+| Vertical spin deceleration | 15 rad/s² | Reduces sidespin toward zero without changing its sign |
 | Sleep speed | 0.0018 m/s | Stops a slow rolling ball cleanly, with axial spin allowed to run down separately |
 
 The point touching the cloth slips at `(vx − Rωy, vy + Rωx)`. Friction opposes that slip. The torque of the cloth force changes the two horizontal spin components. A solid sphere reaches no-slip motion after `|slip| / (3.5 μs g)`. The solver spends only that part of a step in sliding friction, then applies rolling drag for the remainder. A level center strike on an unobstructed table reaches roll at five sevenths of its launch speed.
@@ -66,6 +66,16 @@ The point touching the cloth slips at `(vx − Rωy, vy + Rωx)`. Friction oppos
 On contact the cue ball can give away most of its horizontal velocity and retain rotation. Bottom slip then produces follow or draw. A near-stun impact has very little of that effect. Raised side hits can bend slightly as the tilted spin axis couples back through cloth friction. This captures only a first-order swerve. Jump shots, curved massé strokes, nap direction, table tilt and local cloth defects are omitted. The illustrated wear does not steer a ball.
 
 An incremental quaternion rotation applies actual angular velocity over each traveled interval. The cue ball's six dots, number disks and stripes move with their spheres. Orientation is excluded from computer prediction to save work because it does not alter friction or contact geometry.
+
+Rolling resistance and spin decay determine how long the last few balls keep moving. The original values were 0.0113 and 12.5 rad/s². A pure roll starting at 0.30 m/s now covers about 33 cm in 2.18 s, compared with about 41 cm in 2.69 s. The solver still resolves every tick, including the final approach to a jaw. Tip speed, sliding friction, sleep threshold and normal playback rate are unchanged. A different final layout or pot is possible because the cloth takes energy out over a shorter distance.
+
+## Aiming prediction
+
+[preview.js](src/preview.js) copies the stationary balls, computes the stroke with rail clearance and runs the same 480 Hz solver as live play. The preview skips visual rotation and audio. It records the cue path to first contact, then follows the first object ball. Each path may include one rail or jaw rebound, including the subsequent slide. Its next rail, contact, pocket or stop ends the prediction. The guide has a 12-second simulation budget, separate from actual play.
+
+The guide records both ball centers at contact and preserves the exact cushion turns. Between events it keeps samples every six ticks and simplifies nearly straight runs. After a simultaneous group of impacts in a packed rack, the gold arrow shows roughly 24 cm of the ball's initial departure to keep a rebound along the cue line legible. The arrow does not try to forecast the entire spread. Spin in place produces no additional path.
+
+[guide.js](src/guide.js) draws the two lines in the table scene, keeps the strokes readable in screen pixels and reuses the last result while the camera moves. The simulation does not alter the live balls, turn, calls or random sequence. The separate gold ring shows the chosen pocket, even if the prediction points elsewhere.
 
 ## Impact handling
 
@@ -85,14 +95,14 @@ The browser feeds elapsed time into an accumulator. A stall longer than 0.4 s sl
 
 ### Table-speed check
 
-Run `node tests/calibrate.mjs` from the Baize folder. The comparison rolls a ball straight from one end rail and sums its traveled distance through rebounds. The reference is [Alciatore, TP B.6, page 3](https://drdavepoolinfo.com/technical_proofs/new/TP_B-6.pdf#page=3). It assumes constant rail losses and a simpler post-impact spin state. All distances are multiples of the 2.54 m bed length, rounded to three decimals.
+Run `node tests/calibrate.mjs` from the Baize folder. The comparison rolls a ball straight from one end rail and sums its travel through rebounds. The first reference column comes from [Alciatore, TP B.6, page 3](https://drdavepoolinfo.com/technical_proofs/new/TP_B-6.pdf#page=3), which uses a rolling coefficient of 0.010. The second column applies that paper's equations to Baize's 0.014 cloth with the same simplified cushion model and standard gravity of 9.81 m/s². The last column uses the actual game solver. All distances are multiples of the 2.54 m bed length.
 
-| Initial rolling speed | Reference calculation | Baize |
-| --- | ---: | ---: |
-| 1.5 mph | 0.903 | 0.799 |
-| 3 mph | 1.684 | 1.658 |
-| 7 mph | 3.005 | 2.918 |
-| 12 mph | 3.690 | 3.803 |
-| 20 mph | 4.715 | 4.837 |
+| Initial speed | Published example | Same equations at 0.014 | Baize |
+| --- | ---: | ---: | ---: |
+| 1.5 mph | 0.903 | 0.644 | 0.645 |
+| 3 mph | 1.684 | 1.421 | 1.484 |
+| 7 mph | 3.005 | 2.661 | 2.706 |
+| 12 mph | 3.690 | 3.426 | 3.602 |
+| 20 mph | 4.715 | 4.448 | 4.636 |
 
-The 7 mph result is about 3% shorter. At 1.5 mph it is about 12% shorter because of the selected rolling resistance. A separate 20 mph, initially non-rotating center hit from the head string travels about 4.18 lengths in this model. These are comparisons to documented calculations. The next useful calibration would be tracked ball positions, spin and bank angles from a specific physical table, especially for soft rolls, fast jaws and extreme English.
+At 7 mph, the game travels about 1.7% farther than the simplified calculation for the same resistance. The paper assumes a fixed rail rebound followed by stun. Baize models spin and speed-dependent rail loss. A separate 20 mph, initially non-rotating center hit from the head string travels about 4.04 lengths. These comparisons use reference calculations. Matching a particular physical table would require measured ball positions, spin and bank angles for its cloth and cushions.

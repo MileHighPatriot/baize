@@ -5,7 +5,13 @@ import {Interface} from './interface.js';
 import {input} from './input.js';
 const canvas=document.getElementById('table');
 const state={...defaults,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
-try{Object.assign(state,JSON.parse(localStorage.getItem('baize/settings/1')||'{}'));}catch{}
+try{
+  const saved=JSON.parse(localStorage.getItem('baize/settings/1')||'{}');
+  // Migrate the former factory guide once. Preserve off, short, and any
+  // new choice made after this edition introduced the rolling control.
+  if(saved.guide===2&&saved.rolling===undefined)saved.guide=defaults.guide;
+  Object.assign(state,saved);
+}catch{}
 let view;
 try{view=new View(canvas);}catch(e){
   document.getElementById('unavailable').hidden=false;

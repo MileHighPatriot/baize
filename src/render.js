@@ -1,5 +1,6 @@
 import {R,Y,HEAD,pockets,clearance} from './table.js';
-import {trace,tipGeometry} from './physics.js';
+import {tipGeometry} from './physics.js';
+import {makeGuide} from './guide.js';
 import {table,ballSet,cueStick,mesh} from './geometry.js';
 import {pigment} from './materials.js';
 import {room} from './room.js';
@@ -33,10 +34,8 @@ export class View{
     this.slate=table(s);
     this.updateBalls=ballSet(s,this.slate.cloth.uniforms.baize);
     this.stick=cueStick(s);
-    this.path=line(s,0xf7f6da,.75,true);
-    this.exit=line(s,0xfff5d9,.82);
     this.boundary=line(s,0xffffff,.63,true);
-    this.ghost=ring(s,R,.0026,0xfff9db,.78);
+    this.guide=makeGuide(s,ring(s,R,.0032,0xfff9db,.88));
     this.mark=ring(s,.079,.0042,0xffd68a,.92);
     this.place=ring(s,R+.014,.0032,0xffda89,.97);
     this.quality=1;this.resize();
@@ -79,28 +78,7 @@ export class View{
       uniform.stick.value.set(tip.x,tip.y,tip.z,1);
       uniform.axis.value.set(-Math.cos(draw.angle),-Math.sin(draw.angle),-dz);
     }
-    this.path.visible=this.ghost.visible=this.exit.visible=false;
-    if(aim&&settings.guide>0){
-      const hit=trace(m.balls,b,shot.angle);
-      const length=settings.guide===1?Math.min(hit.len,.31):hit.len;
-      const dx=Math.cos(shot.angle),dy=Math.sin(shot.angle);
-      if(length>R){
-        this.path.visible=true;
-        this.path.to(b.x+R*dx,b.y+R*dy,b.x+dx*length,b.y+dy*length,R);
-      }
-      if(settings.guide>=2&&hit.target){
-        this.ghost.visible=true;this.ghost.position.set(hit.x,hit.y,R);
-        const o=hit.target;
-        if(settings.guide>=3){
-          const a=Math.atan2(o.y-hit.y,o.x-hit.x);
-          const end=trace(m.balls,o,a,.39);
-          if(end.len>R){
-            this.exit.visible=true;
-            this.exit.to(o.x+R*Math.cos(a),o.y+R*Math.sin(a),end.x,end.y,R);
-          }
-        }
-      }
-    }
+    this.guide(m.balls,draw,aim?settings.guide:0,this.rig);
     this.mark.visible=!!(aim&&call&&!call.safe);
     if(this.mark.visible){
       const p=pockets[call.pocket];this.mark.position.set(p.x,p.y,.055);

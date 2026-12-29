@@ -4,11 +4,12 @@ import {match,validCall,targets,suggest,resolve,decide,decisions,place} from './
 import {plan} from './opponent.js';
 
 
-export const defaults={muted:false,master:72,effects:85,room:12,guide:2,quality:1,cloth:0,height:19,
+export const defaults={muted:false,master:72,effects:85,rolling:55,room:12,guide:3,quality:1,cloth:0,height:19,
   sensitivity:100,reduced:false,skill:1,hints:true,numbers:false,names:['Player 1','Player 2']};
 export class Session{
   constructor(view,sound,settings){
     this.view=view;this.sound=sound;this.settings=settings;
+    this.screenPan=b=>this.pan(b);
     this.clock=new Clock();this.paused=false;this.history=[];this.nextSeed=34;
     this.changed=()=>{};this.notice=()=>{};
     this.reset();
@@ -188,7 +189,7 @@ export class Session{
         this.sound.play(e,this.pan(e),clamp(e.time-start,0,.035));voices++;
       }
     }
-    this.sound.motion(this.skip?null:this.m.balls);
+    this.sound.motion(this.skip?null:this.m.balls,this.screenPan);
     if(done)this.finish();
     this.redraw();
   }

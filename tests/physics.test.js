@@ -103,7 +103,7 @@ test('pockets admit a true hit, rattle in, rattle out, and support a hanger',()=
   assert.deepEqual(clean.log.potted,[{id:0,pocket:1}]);assert.equal(clean.balls[0].state,'down');
   assert.ok(rattle.log.events.filter(e=>e.jaw).length>=2);assert.equal(rattle.log.potted.length,1);
   assert.ok(reject.log.events.filter(e=>e.jaw).length>=2);assert.equal(reject.log.potted.length,0);
-  const hanging=simulate([ball(0,0,.2)],{angle:Math.PI/2,power:12.7});
+  const hanging=simulate([ball(0,0,.2)],{angle:Math.PI/2,power:13.7});
   assert.ok(hanging.balls[0].y>Y-.004&&live(hanging.balls[0])&&settled(hanging.balls));
 });
 test('a falling ball moves below the slate before leaving play',()=>{
@@ -166,11 +166,53 @@ test('driving a frozen ball directly into its starting cushion does not earn the
   assert.equal(log.first,1);assert.ok(log.events.some(e=>e.frozen));
   assert.deepEqual(log.rails,[]);
 });
-test('a 7 mph rolling ball travels about three lengths with end-rail losses',()=>{
+test('7 mph travel agrees with a separate end-rail estimate for this cloth',()=>{
   const b=ball(0,-X+R,0);b.vx=7*.44704;b.wy=b.vx/R;
   let distance=0;const log={ticks:0,events:[],first:null};
   while(!settled([b])&&log.ticks<7500){
     const start=b.x;step([b],log,false);distance+=Math.abs(b.x-start);
   }
-  approx(distance/(2*X),3.005,.17);
+  // Alciatore TP B.6 evaluated at mu_r = .014, rather than the faster
+  // .010 example. Keep a tighter tolerance than one tenth of a table.
+  approx(distance/(2*X),2.661,.08);
+});
+
+test('a soft roll loses speed smoothly all the way to rest without an early cutoff',()=>{
+  const b=ball(0,0,0),v=.3;
+  b.vx=v;b.wy=v/R;
+  let ticks=0;
+  while(b.vx&&ticks<2400){
+    const old=b.vx;
+    b.x+=H*b.vx;cloth(b,H);ticks++;
+    assert.ok(b.vx>=0&&b.vx<old);
+    if(b.vx)approx(old-b.vx,.014*9.81*H);
+    else assert.ok(old<.0022);
+    approx(b.wy*R,b.vx);
+  }
+  assert.ok(settled([b]));
+  approx(ticks*H,2.18,.02);
+  approx(b.x,.3277,.0006);
+});
+
+test('the opening break and side cut finish sooner with ordinary fixed ticks',()=>{
+  for(const [layout,shot,lo,hi] of [
+    ['Rack',{angle:0,power:86,lift:4},5.5,6.45],
+    ['Side cut',{angle:Math.atan2(.64,.59)-2.5*Math.PI/180,power:32,lift:4},4.4,5.05]
+  ]){
+    const result=simulate(drill(layout),shot);
+    assert.ok(settled(result.balls));
+    assert.ok(result.log.ticks*H>lo&&result.log.ticks*H<hi);
+    assert.ok(result.log.potted.some(p=>p.id));
+    assert.equal(result.log.guard,undefined);
+  }
+});
+
+test('axial spin still prevents a new shot until the final turn has wound down',()=>{
+  const b=ball(0,.1,0);b.wz=-30;
+  for(let i=0;i<959;i++)cloth(b,H);
+  assert.ok(b.wz<0&&!settled([b]));
+  cloth(b,H);
+  assert.equal(Math.abs(b.wz),0);
+  assert.ok(settled([b]));
+  approx(b.x,.1);approx(b.y,0);
 });

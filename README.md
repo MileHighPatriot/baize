@@ -32,7 +32,7 @@ Open **8-Ball → Practice → Start practice → Drills**. You can reposition t
 | Drill | Try this |
 | --- | --- |
 | Straight in | Leave the default 32% and shoot. The 3 should go into the foot corner. |
-| Stop & draw | Keep 45% power. Press **S**, then Down seven times for 35% draw. Choose Done and shoot. The white should stop very close to contact. Retry, set 90% draw, and repeat to bring it back about 25 cm. |
+| Stop & draw | Keep 45% power. Press **S**, then Down seven times for 35% draw. Choose Done and shoot. The white should stop very close to contact. Retry, set 90% draw, and repeat to bring it back about 20 cm. |
 | Side cut | At default sensitivity, tap the right arrow ten times for a 2.5° cut. Shoot at the starting 32% and watch the 10 drop into the side. |
 | One bank | Shoot the preset 45% line to bank the 1 into the opposite side. Retry with a slightly different speed to see the angle change. |
 | Position play | Work through the four balls while leaving a clear next shot. |
@@ -63,10 +63,11 @@ If a slider, popover or menu has focus, finish the edit before using play shortc
 
 ## Comfort and realism
 
-* **Guide levels** include Off, Short line, Contact point and Object path. These show straight geometric rays. Throw, squirt and spin can change the actual result. The gold pocket marker records a call even with guides off.
+* **Object path** is the default aiming guide. The white dashes show the cue ball's approach and the solid gold arrow shows the first ball it strikes. A small gold diamond marks a predicted stop on the cloth. The line changes with aim, power, tip position and cue elevation. It follows up to one cushion rebound for each ball and ends at another contact, a pocket or rest. A compressed rack gets a short departure arrow. For an example, open **Practice → Drills → One bank**, lower power to 23% and slowly bring it back to 45%.
+* **Settings → Aiming guide** also offers Off, Short line and Contact point. Those last two are simpler geometric aids. The gold pocket ring confirms the call. Inspect that call separately, especially for a bank, combination or intentional safety.
 * **Settings** include aim sensitivity, cue-view height, reduced motion, control hints, high-contrast ball numbers and three cloth colors. Cue view returns to a wide shot just after impact. The elevation readout includes automatic rail clearance up to 24°.
 * **Graphics** defaults to Balanced. Choose Economy if rendering stutters or High for a sharper image on a capable Mac. Resolution changes leave the simulation rate alone.
-* **Sound** starts after the first deliberate stroke or unmute. Master, table sounds and room tone have separate sliders. The impact samples come from real recordings. The rolling bed and room ambience are synthesized. Speed up suppresses rapid impacts.
+* **Sound** starts after the first deliberate stroke or unmute. Use **Settings → Sound → Rolling on felt** to adjust the rolling texture within Table sounds. The default is 55%. At 0% the roll is silent and cue, ball, cushion and pocket sounds are still available. Room ambience has its own level. The impacts use recorded samples. Cloth noise and ambience are synthesized. Speed up suppresses rapid impacts.
 * **Computer** offers Casual, Club and Expert. It weighs candidate shots with the live physics and scoring code on copies of the layout. Higher settings test more candidates and introduce less aim and power error. The opponent can play a safety or try a one-rail escape. Its planning is short-range and strongest on direct pots.
 * **Limits** include simplified pocket capture, shaft clearance, cushion compression and slight swerve. There are no jump or massé shots. The 3D scene uses real-time procedural materials and approximate reflections. [Physics notes](PHYSICS.md) explain where the model differs from a physical table.
 
@@ -107,6 +108,7 @@ Three.js and WebGL 2 let the same physical scene work from the rail, behind the 
 | --- | --- |
 | Dimensions, rack, drills, placement and clearance | [table.js](src/table.js) |
 | Cue impulse, friction, collisions, integration and aiming geometry | [physics.js](src/physics.js) |
+| Shot preview and 3D guide | [preview.js](src/preview.js), [guide.js](src/guide.js) |
 | Calls, fouls, groups, decisions and wins | [rules.js](src/rules.js) |
 | Turn state, stroke, pause and practice retry | [session.js](src/session.js) |
 | Computer shot planning and difficulty | [opponent.js](src/opponent.js) |
