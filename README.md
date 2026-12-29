@@ -6,7 +6,7 @@ A local 3D game of American eight-ball for two people sharing a screen, one play
 
 ## Play on iPhone or desktop
 
-Open [Baize](https://milehighpatriot.github.io/baize/) in Chrome. Tap **Shoot** to break. Tap or drag across the cloth to aim. Slide the power control, choose **Spin** for tip placement and check the gold pocket marker before your next shot. Use two fingers to orbit or pinch to zoom. Turn your phone sideways for a wider view down the cue.
+Open [Baize](https://milehighpatriot.github.io/baize/) in Chrome. Each rack opens in **Cue** view. Drag sideways to aim or tap **Shoot** for the lined-up break. Slide the power control, choose **Spin** for tip placement and check the gold pocket marker before your next shot. Pinch to zoom. In **Table** view, move two fingers together to orbit. Turn your phone sideways for a wider view down the cue.
 
 The game runs on your device. Two players take turns on the same screen. You can also choose a computer opponent or practice. You do not need an account.
 
@@ -16,11 +16,11 @@ The first rack opens in **Two players**. Use the menu in the upper left to enter
 
 ## Play your first rack
 
-1. **Break.** The cue is already lined up. Press **Space** or choose **Shoot** for an 86% break. You can drag the white to another legal starting point first.
-2. **Look around.** Press **2** for the view down the shaft or **3** for overhead. Press **1** to return to the table. A camera change preserves your aim.
-3. **Aim and call.** Click toward your target. Hold **Shift** while dragging or using the left and right arrows for fine control. Check the suggested ball and the pocket with the gold ring. Open the call to choose a different combination or declare safety. The displayed call is accepted when you shoot.
+1. **Break.** The cue is already lined up. Press **Space** or choose **Shoot** for an 86% break. To change the starting position, select **Move cue ball** and tap behind the dashed line.
+2. **Look around.** Press **1** for Table, **2** for Cue or **3** for Overhead. A camera change preserves your aim.
+3. **Aim and call.** Drag sideways in Cue view, or click toward your target in Table or Overhead. Hold **Shift** while dragging or using the left and right arrows for fine control. Check the suggested ball and the pocket with the gold ring. Open the call to choose a different combination or declare safety. The displayed call is accepted when you shoot.
 4. **Set the stroke.** Try 25–40% for many ordinary shots. Move the power slider or pull the stick along its axis. Releasing a drag cannot fire. Spin lets you hit high for follow, low for draw or sideways for English. Confirm with Shoot when ready.
-5. **Read the result.** The player in gold is at the table. Select the last shot to see its ruling and history. When you have ball in hand, drag the white or select Move and tap clear cloth. The dashed head string marks restricted placement.
+5. **Read the result.** The player in gold is at the table. Select the last shot to see its ruling and history. When you have ball in hand, select the move control and tap clear cloth. The dashed head string marks restricted placement.
 6. **Finish.** Clear your solids or stripes, then call and pocket the 8 legally. The results panel explains the win or loss. Play again swaps the breaker.
 
 The [rules](RULES.md) follow a single-rack adaptation of the 2025 WPA rules. An object ball made on the break keeps the turn but leaves the table open. Groups are assigned on the first subsequent legal called pot. A scratch with the 8 still on the bed costs ball in hand. Sinking the 8 early, in the wrong pocket or on a foul loses, except for the special break decisions.
@@ -44,7 +44,7 @@ The red dots on the white and the numbers and stripes on the object balls turn w
 
 | Action | Mouse or touch | Keyboard |
 | --- | --- | --- |
-| Aim | Click or tap a point, or drag across the cloth. In Cue view, drag sideways. | Left / Right by 0.25° at default sensitivity. Hold for faster adjustment. |
+| Aim | Drag sideways in Cue view. Click, tap or drag across the cloth in Table or Overhead. | Left / Right by 0.25° at default sensitivity. Hold for faster adjustment. |
 | Fine aim | Shift-drag. On touch, use the side arrows for 0.1° or open the crosshair for 0.02°. | Shift + Left / Right by 0.025° at default sensitivity |
 | Power | Drag the slider or drag along the cue shaft. | Up / Down by two percentage points. Shift changes one point at a time. |
 | Shoot | Select Shoot. | Space with the table focused |
@@ -52,8 +52,8 @@ The red dots on the white and the numbers and stripes on the object balls turn w
 | View | Table, Cue, Overhead | 1 / 2 / 3 |
 | Tip offset | Spin, move the red dot, then Done | S, then arrows in 5% steps. Escape closes the pad. |
 | Cue lift | Elevation slider | E, then arrows |
-| Call | Select the displayed call. Tap a physical pocket to lock it for the current ball. | C, then Tab and Enter |
-| Ball in hand | Drag the white, or Move cue ball and tap a legal spot. | B, arrows, Enter. Shift makes 1 mm nudges. Escape cancels. |
+| Call | Select the displayed call. In Table or Overhead, tap a pocket to lock it for the current ball. | C, then Tab and Enter |
+| Ball in hand | Select Move cue ball and tap a legal spot, or drag the white in Table or Overhead. | B, arrows, Enter. Shift makes 1 mm nudges. Escape cancels. |
 | Practice retry | Retry | R |
 | Aids | Settings → Aiming guide or Show ball numbers | G cycles guides. N toggles readable numbers. |
 | Finish the current shot faster | Speed up | F |
@@ -63,9 +63,10 @@ If a slider, popover or menu has focus, finish the edit before using play shortc
 
 ## Comfort and realism
 
-* **Object path** is the default aiming guide. The white dashes show the cue ball's approach and the solid gold arrow shows the first ball it strikes. A small gold diamond marks a predicted stop on the cloth. The line changes with aim, power, tip position and cue elevation. It follows up to one cushion rebound for each ball and ends at another contact, a pocket or rest. A compressed rack gets a short departure arrow. For an example, open **Practice → Drills → One bank**, lower power to 23% and slowly bring it back to 45%.
+* **Object path** is the default aiming guide. The white dashes show the cue ball's approach and the solid gold arrow shows the first ball it strikes. A small gold diamond marks a predicted stop on the cloth. The line changes with aim, power, tip position and cue elevation. It follows up to one cushion rebound for each ball and ends at another contact, a pocket or rest. A compressed rack gets a short departure arrow. For an example, open **Practice → Drills → One bank**, select **Overhead**, lower power to 23% and slowly bring it back to 45%.
 * **Settings → Aiming guide** also offers Off, Short line and Contact point. Those last two are simpler geometric aids. The gold pocket ring confirms the call. Inspect that call separately, especially for a bank, combination or intentional safety.
-* **Settings** include aim sensitivity, cue-view height, reduced motion, control hints, high-contrast ball numbers and three cloth colors. Cue view returns to a wide shot just after impact. The elevation readout includes automatic rail clearance up to 24°.
+* **Cue** is the default for new racks and drills. The camera pulls back after impact, stays wide for the computer’s turn and returns to Cue when you can aim again. Placing the cue ball temporarily switches to Overhead. Choose Table or Overhead to keep that view between shots until you switch back or start a new rack.
+* **Settings** include aim sensitivity, cue-view height, reduced motion, control hints, high-contrast ball numbers in Table and Overhead, and three cloth colors. The elevation readout includes automatic rail clearance up to 24°.
 * **Graphics** defaults to Balanced. Choose Economy if rendering stutters or High for a sharper image on a capable Mac. Resolution changes leave the simulation rate alone.
 * **Sound** starts after the first deliberate stroke or unmute. Use **Settings → Sound → Rolling on felt** to adjust the rolling texture within Table sounds. The default is 55%. At 0% the roll is silent and cue, ball, cushion and pocket sounds are still available. Room ambience has its own level. The impacts use recorded samples. Cloth noise and ambience are synthesized. Speed up suppresses rapid impacts.
 * **Computer** offers Casual, Club and Expert. It weighs candidate shots with the live physics and scoring code on copies of the layout. Higher settings test more candidates and introduce less aim and power error. The opponent can play a safety or try a one-rail escape. Its planning is short-range and strongest on direct pots.

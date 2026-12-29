@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import {ball,rack,R,X,Y,CAP} from '../src/table.js';
+import {CameraRig} from './camera-rig.js';
 
-// Load the same local projection implementation as the game. No WebGL is needed.
-const globals={};
-runInNewContext(readFileSync(new URL('../vendor/three.min.js',import.meta.url),'utf8'),globals);
-globalThis.THREE=globals.THREE;
-const {CameraRig}=await import('../src/camera.js');
 const b=ball(0,-.68,0),shot={angle:0,lift:4};
 const windows=[[1440,900],[1280,720],[844,390,0,21],[390,844,47,34],[375,667],[320,568]];
+test('home restores the cue and a deliberate orbit selects the table',()=>{
+  const rig=new CameraRig();
+  assert.equal(rig.mode,'cue');rig.resize(390,844);
+  rig.switch('table',{temporary:true});
+  assert.equal(rig.aimMode,'cue');
+  const yaw=rig.yaw;rig.orbit(.1,.1);
+  assert.equal(rig.aimMode,'table');assert.notEqual(rig.yaw,yaw);
+  rig.switch('table');assert.equal(rig.mode,'table');assert.equal(rig.yaw,yaw);
+  rig.home();assert.equal(rig.mode,'cue');assert.equal(rig.aimMode,'cue');
+});
 test('table and overhead frame the rails between the controls on desktop and phones',()=>{
   const rig=new CameraRig();
   for(const size of windows){

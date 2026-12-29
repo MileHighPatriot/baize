@@ -22,6 +22,7 @@ await page.route('**/src/main.js',async route=>{
 const wait=ms=>page.waitForTimeout(ms);
 const press=async sel=>{await page.locator(sel).first()[wk?'tap':'click']()};
 const action=sel=>press('[data-do="'+sel+'"]'),key=k=>page.keyboard.press(k);
+const camera=()=>page.locator('[data-view][aria-pressed="true"]').getAttribute('data-view');
 const state=()=>page.evaluate(()=>inspectTable());
 const project=(x,y)=>page.evaluate(([x,y])=>atCloth(x,y),[x,y]);
 const tap=async p=>{if(wk)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y)};
@@ -31,18 +32,23 @@ try{
  const inspect=req=>{if(!req.url().startsWith('file:')&&!req.url().startsWith('data:'))external.push(req.url());};
  page.on('request',inspect);
  await page.goto(pathToFileURL(resolve(__dirname,'../docs/index.html')).href);
+ assert.equal(await camera(),'cue');
+ assert.match(await page.locator('#hints').innerText(),/Drag to aim/);
+ await action('move');assert.equal(await camera(),'top');
+ await action('cancelPlace');assert.equal(await camera(),'cue');
  await press('#mode');await action('mode-practice');await action('start');
- await action('drills');await action('drill-1');
+ await action('drills');await action('drill-1');assert.equal(await camera(),'cue');
  await press('#shoot');await page.getByRole('button',{name:'Speed up'})[wk?'tap':'click']();
  await page.locator('[data-do="retry"]').waitFor();
  assert.match(await page.locator('#score').innerText(),/0 balls left/);
- await action('retry');
+ await action('retry');assert.equal(await camera(),'cue');
  assert.match(await page.locator('#score').innerText(),/1 ball left/);
  assert.deepEqual(external,[]);
  page.off('request',inspect);
  // Now play the modular source with a read-only observer for shot results.
  await page.goto('http://127.0.0.1:'+port);
  await page.waitForFunction(()=>window.inspectTable!==undefined);
+ assert.equal(await camera(),'cue');
  await press('[data-view="top"]');await wait(750);
  let game=await state(),history=[];
  for(let turn=0;turn<70&&game.m.winner===null;turn++){
@@ -88,7 +94,7 @@ try{
    await key('f');
    await page.waitForFunction(()=>!['stroke','rolling'].includes(inspectTable().phase),null,{timeout:12000});
    game=await state();
-   history.push(game.m.last);
+   assert.equal(await camera(),'top');history.push(game.m.last);
 
  }
  assert.ok(game.m.winner!==null);
@@ -96,7 +102,7 @@ try{
  await action('history');assert.equal(await page.locator('.history').count(),history.length);
  await action('resume');
  if(await page.locator('[data-do="outcome"]').count())await action('outcome');
- await action('rematch');const again=await state();
+ await action('rematch');const again=await state();assert.equal(await camera(),'cue');
  assert.ok(again.m.breaking);assert.equal(again.m.winner,null);assert.equal(again.m.turn,1);assert.equal(again.m.count,0);
  assert.equal(errors.length,0);console.log('Full match passed in',history.length,'shots and rematch opened');
 

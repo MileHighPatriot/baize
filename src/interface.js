@@ -110,6 +110,7 @@ export class Interface{
   hints(){
     const g=this.g,m=g.m,s=$('#hints');
     const touch=matchMedia('(pointer: coarse)').matches||this.small();
+    const aim=g.rig.mode==='cue'?'Drag to aim':touch?'Tap to aim':'Click or drag to aim';
     const hint=(i,t)=>`<span>${icon(i,16)}${t}</span>`;
     let html='';
     if(!g.settings.hints){s.hidden=true;return;}
@@ -125,12 +126,12 @@ export class Interface{
         'Position play':'Try to leave a clear shot after each pot.'}[m.layout]);
     }
     else if(!g.settings.introduced&&m.breaking){
-      html=touch?hint('target','Aim')+hint('level','Set power')+button('help','How to play'):
-        hint('mouse','Click or drag to aim')+hint('level','Set power')+'<span><kbd>Space</kbd> Shoot</span>'+button('help','How to play','help');
+      html=touch?hint('target',aim)+hint('level','Set power')+button('help','How to play'):
+        hint('mouse',aim)+hint('level','Set power')+'<span><kbd>Space</kbd> Shoot</span>'+button('help','How to play','help');
     }
     else if(m.mode==='practice'&&m.last&&this.small())html=esc(m.last);
-    else if(touch)html=hint('target',g.rig.mode==='cue'?'Drag to aim':'Tap to aim')+hint('orbit','Two fingers orbit')+button('help','Help');
-    else html=hint('mouse',g.rig.mode==='cue'?'Drag to aim':'Click or drag to aim')+
+    else if(touch)html=hint('target',aim)+(g.rig.mode==='table'?hint('orbit','Two fingers orbit'):hint('zoom','Pinch to zoom'))+button('help','Help');
+    else html=hint('mouse',aim)+
         '<span><kbd>Shift</kbd> Fine aim</span>'+hint('orbit','Right drag to orbit')+hint('zoom','Scroll to zoom')+button('help','How to play');
     same(s,html);
   }
@@ -255,11 +256,12 @@ export class Interface{
     }else if(page==='help'){
       body=`<p>Aim down the table, set power, then choose <b>Shoot</b>. You can take your time. The opening shot is already lined up.</p>
         <h3>Aim and inspect</h3>
-        <p>Click or tap a point to aim. Drag to turn, or hold Shift while dragging for finer adjustments. In Cue view, drag sideways. Right-drag or use two fingers to orbit. Scroll or pinch to zoom. Tap Table again to reset the view.</p>
+        <p>Each rack starts in <b>Cue</b> view. Drag sideways to aim. The camera pulls back to show the shot and returns when it’s your turn. Choose <b>Table</b> or <b>Overhead</b> to keep a wider view and tap a point to aim.</p>
+        <p>Hold Shift while dragging for fine aim. In Table view, right-drag or use two fingers to orbit. Scroll or pinch to zoom. Tap Table again to reset the view.</p>
         <p>With <b>Object path</b> on, the dashed white line follows the cue ball. The gold arrow traces the first ball it hits, including one bank. A small diamond marks a stop on the cloth. Power and spin change the preview. Adjust the guide in Settings.</p>
         <h3>Control the cue</h3><p>Set the backswing with Power or drag the cue stick along its length. Releasing the stick never shoots. Open Spin and move the red dot above center for follow, below for draw, or sideways for English. Elevation raises the butt. The game adds clearance over obstructing rails and balls, up to 24°.</p>
-        <p>With ball in hand, drag the white ball or choose Move and tap clear cloth. The dashed line marks the break limit. In Practice, Retry restores the last shot.</p>
-        <h3>After the break</h3><p>Check the suggested ball and gold-ringed pocket before shooting. Tap the call to lock in a different combination or declare a safety. Tap a pocket on the table to lock it for the suggested ball. The gold ring records your call. It stays separate from the predicted path.</p>
+        <p>With ball in hand, choose Move and tap clear cloth. You can also drag the white in Table or Overhead view. The dashed line marks the break limit. In Practice, Retry restores the last shot.</p>
+        <h3>After the break</h3><p>Check the suggested ball and gold-ringed pocket before shooting. Tap the call to lock in a different combination or declare a safety. In Table or Overhead view, tap a pocket to lock it for the suggested ball. The gold ring records your call. It stays separate from the predicted path.</p>
         ${menu('rules','Eight-ball rules','rack')}
         <h3>Keyboard</h3><div class="keys">${key('Aim left or right','← / →')}${key('Fine aim','Shift + ← / →')}${key('Change power','↑ / ↓')}${key('Shoot','Space')}${key('Table, cue, overhead','1 / 2 / 3')}
         ${key('Orbit','A D / W X')}${key('Zoom','− / +')}${key('Spin, elevation','S / E')}${key('Ball in hand, confirm','B / Enter')}${key('Call shot, cycle guide','C / G')}${key('Show ball numbers','N')}${key('Retry in practice','R')}${key('Speed up shot','F')}${key('Help, mute, pause','H / M / Esc')}</div>

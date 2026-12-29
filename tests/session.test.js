@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Session,defaults} from '../src/session.js';
+import {CameraRig} from './camera-rig.js';
 import {live,D,HEAD,clearance} from '../src/table.js';
 import {settled} from '../src/physics.js';
 import {bank} from '../src/samples.js';
@@ -8,7 +9,7 @@ import {decodePCM} from '../src/sound.js';
 
 function setup(){
   const replay=[];
-  const rig={home(){this.mode='table';this.zoom=1;},switch(v){this.mode=v;},project(){return {x:0,y:0}},w:1000};
+  const rig=new CameraRig();rig.resize(1200,800);
   const sound={unlock(){},motion(){},play(e){replay.push(e.type);}};
   const game=new Session({rig},sound,structuredClone(defaults));
   return {game,replay};
@@ -21,6 +22,31 @@ function complete(g,frame=1/60,skip=false){
   }
   assert.ok(settled(g.m.balls));
 }
+test('a fresh rack starts down the cue, widens for the break and returns to aim',()=>{
+  const {game:g}=setup();
+  assert.equal(g.rig.mode,'cue');
+  assert.ok(g.shoot());g.advance(.2);
+  assert.equal(g.phase,'rolling');assert.equal(g.rig.mode,'cue');
+  g.advance(.35);assert.equal(g.rig.mode,'table');
+  for(let i=0;g.phase==='rolling'&&i<150;i++)g.advance(.1);
+  assert.ok(g.ready);assert.equal(g.rig.mode,'cue');
+  g.rig.switch('top');g.reset('practice','One bank');
+  assert.equal(g.rig.mode,'cue');
+  complete(g,1/60,true);assert.equal(g.rig.mode,'cue');
+  g.takeBack();assert.equal(g.rig.mode,'cue');
+});
+test('manual camera choices survive shots, including changes during playback',()=>{
+  for(const view of ['table','top']){
+    const {game:g}=setup();
+    g.rig.switch(view);complete(g);
+    assert.equal(g.rig.mode,view);
+    g.reset();assert.ok(g.shoot());g.advance(.3);g.advance(.3);
+    assert.equal(g.rig.mode,'table');
+    g.rig.switch(view);
+    for(let i=0;g.phase==='rolling'&&i<150;i++)g.advance(.1);
+    assert.ok(g.ready);assert.equal(g.rig.mode,view);
+  }
+});
 test('manual stroke starts once, freezes during pause, and stays locked while balls move',()=>{
   const {game:g,replay}=setup();assert.equal(g.canShoot,true);assert.ok(g.shoot());
   assert.ok(!g.shoot());g.advance(.15);assert.equal(g.phase,'rolling');
@@ -39,12 +65,12 @@ test('fast forward changes wall-clock duration but leaves the entire break uncha
 test('placement rejects illegal locations and cannot fire while dragging or placing',()=>{
   const {game:g}=setup();
   const original=structuredClone(g.m.balls[0]);
-  g.beginPlace();assert.equal(g.shoot(),false);
+  g.beginPlace();assert.equal(g.rig.mode,'top');assert.equal(g.shoot(),false);
   assert.equal(g.move(HEAD,0),false);assert.equal(g.move(-.87,-.21),true);
-  g.finishPlace(true);assert.deepEqual(g.m.balls[0],original);
+  g.finishPlace(true);assert.equal(g.rig.mode,'cue');assert.deepEqual(g.m.balls[0],original);
   g.gesture=true;assert.equal(g.shoot(),false);g.gesture=false;
   g.beginPlace();g.move(-.8,.14);g.finishPlace();assert.equal(g.m.balls[0].x,-.8);
-  assert.ok(g.shot.angle<0);
+  assert.ok(g.shot.angle<0);assert.equal(g.rig.mode,'cue');
 });
 test('retry restores both position and shot settings without resetting older history',()=>{
   const {game:g}=setup();g.reset('practice','Position play');
@@ -66,9 +92,9 @@ test('verified practice recipes produce a side cut, a one-rail bank, stun and dr
 });
 test('very weak break leads to an explicit decision, then a fresh legal rack',()=>{
   const {game:g}=setup();g.power(4);complete(g);
-  assert.equal(g.phase,'decision');assert.ok(!g.canShoot);
+  assert.equal(g.phase,'decision');assert.ok(!g.canShoot);assert.equal(g.rig.mode,'table');
   g.decision('rerack');assert.equal(g.phase,'ready');assert.equal(g.m.turn,1);
-  assert.ok(g.m.breaking&&g.m.balls.every(live));
+  assert.ok(g.m.breaking&&g.m.balls.every(live));assert.equal(g.rig.mode,'cue');
 });
 test('manual call sticks to a pocket while aim changes, auto resumes after clearing it',()=>{
   const {game:g}=setup();complete(g);
@@ -113,6 +139,7 @@ test('each skill can finish a live session against a player using the human shot
       if(g.phase==='decision'&&!g.cpu){
         g.decision(decisions(g.m)[0][0]);
       }else if(g.ready){
+        assert.equal(g.rig.mode,'cue');
         const s=plan(g.m,1);
         if(g.m.hand){
           g.beginPlace();assert.ok(g.move(s.start.x,s.start.y));g.finishPlace();
@@ -120,14 +147,14 @@ test('each skill can finish a live session against a player using the human shot
         g.assign(s.call);g.aim(s.angle);g.lift(s.lift);g.contact(s.side,s.top);g.power(s.power);
         assert.ok(g.shoot());
       }else if(g.cpu&&g.phase==='ready'){
-        assert.equal(g.shoot(),false);
+        assert.equal(g.rig.mode,'table');assert.equal(g.shoot(),false);
       }
       if(g.phase==='rolling')g.skip=true;
       const pending=g.phase==='ready'&&g.cpu;
       g.advance(1/20);
       if(pending&&g.phase==='stroke')computerStrokes++;
     }
-    assert.equal(g.phase,'over');assert.ok(g.m.winner===0||g.m.winner===1);
+    assert.equal(g.phase,'over');assert.equal(g.rig.mode,'table');assert.ok(g.m.winner===0||g.m.winner===1);
     assert.ok(computerStrokes>0);assert.ok(g.history.length>0);
     assert.match(g.history[0].result,/8/);assert.ok(!g.shoot());
     g.reset('computer','Rack',1-g.m.breaker);
@@ -138,9 +165,9 @@ test('each skill can finish a live session against a player using the human shot
 
 test('direct placement preserves a zoomed table and ignores a canceled move',()=>{
   const {game:g}=setup();
-  g.rig.zoom=1.7;
+  g.rig.switch('table');g.rig.zoom=1.7;
   const p={...g.m.balls[0]};
   g.beginPlace(true);
   assert.equal(g.rig.mode,'table');assert.ok(g.move(-.79,.21));
-  g.finishPlace(true);assert.deepEqual(g.m.balls[0],p);
+  g.finishPlace(true);assert.deepEqual(g.m.balls[0],p);assert.equal(g.rig.zoom,1.7);
 });

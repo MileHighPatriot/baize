@@ -5,9 +5,8 @@ export class CameraRig{
   constructor(){
     this.camera=new T.PerspectiveCamera(27,1,.006,85);
     this.camera.up.set(0,0,1);
-    this.pose=null;this.mode='table';this.zoom=1;this.cueHeight=.19;
-    this.yaw=.213;this.pitch=.804;this.offset=new T.Vector2();
-    this.snap=true;this.dirty=true;
+    this.pose=null;this.cueHeight=.19;this.offset=new T.Vector2();
+    this.snap=true;this.home();
   }
   resize(width,height,insetTop=0,insetBottom=0){
     this.w=width;this.h=height;
@@ -22,15 +21,21 @@ export class CameraRig{
     this.snap=true;this.dirty=true;
   }
   home(){
-    this.orbited=false;this.yaw=this.portrait?PI/2-.055:.213;
-    this.pitch=.804;this.zoom=1;this.offset.set(0,0);this.mode='table';this.dirty=true;
+    this.resetOrbit();this.switch('cue');
   }
-  switch(mode){
-    if(mode==='table'&&this.mode===mode)this.home();
+  resetOrbit(){
+    this.orbited=false;this.yaw=this.portrait?PI/2-.055:.213;this.pitch=.804;
+  }
+  // Player choices persist for the rack. Playback and placement can show
+  // another view temporarily without changing how the next shot is aimed.
+  switch(mode,{temporary=false}={}){
+    if(!temporary)this.aimMode=mode;
+    if(mode==='table'&&this.mode===mode)this.resetOrbit();
     this.mode=mode;this.zoom=1;this.offset.set(0,0);this.dirty=true;
   }
   orbit(x,y){
-    if(this.mode!=='table'){this.mode='table';this.zoom=1;this.offset.set(0,0);}
+    if(this.mode!=='table')this.switch('table');
+    this.aimMode='table';
     this.yaw+=x;this.pitch=clamp(this.pitch+y,.23,PI/2-.007);
     this.orbited=true;this.dirty=true;
   }

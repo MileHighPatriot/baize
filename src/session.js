@@ -43,6 +43,12 @@ export class Session{
     this.retry=null;this.history=[];this.sound.motion(null);this.clock.reset();
     this.rig.home();this.prepare(true);
   }
+  restoreView(){
+    const rig=this.rig;
+    const aiming=this.phase==='ready'&&!this.cpu;
+    const mode=!aiming&&rig.aimMode==='cue'?'table':rig.aimMode;
+    if(rig.mode!==mode)rig.switch(mode,{temporary:true});
+  }
   prepare(fresh=false){
     const m=this.m;
     this.locked=null;this.phase=m.winner!==null?'over':m.decision?'decision':'ready';
@@ -62,6 +68,7 @@ export class Session{
         power:m.breaking||fresh&&m.layout==='Rack'?86:fresh&&['Stop & draw','One bank'].includes(m.layout)?45:32};
       this.call=suggest(m,this.shot.angle);
     }
+    this.restoreView();
     this.rig.dirty=true;this.notify();
   }
   aim(angle){
@@ -94,7 +101,7 @@ export class Session{
     if(!this.ready||!this.m.hand)return;
     if(this.placing){this.finishPlace();return;}
     this.placing=true;this.previous={...this.m.balls[0]};this.invalid=false;
-    if(this.rig.mode==='cue'||(!direct&&this.rig.zoom>1.05))this.rig.switch('top');
+    if(this.rig.mode==='cue'||(!direct&&this.rig.zoom>1.05))this.rig.switch('top',{temporary:true});
     this.notify();
   }
   move(x,y){
@@ -109,7 +116,7 @@ export class Session{
     this.placing=false;this.invalid=false;
     if(this.m.breaking)this.aim(Math.atan2(-this.m.balls[0].y,X/2-this.m.balls[0].x));
     else this.aim(this.shot.angle);
-    this.notify();
+    this.restoreView();this.notify();
   }
   takeBack(){
     if(!this.ready||!this.retry||this.m.mode!=='practice')return;
@@ -175,7 +182,7 @@ export class Session{
     if(this.phase!=='rolling')return;
     const prev=this.stroke;
     this.stroke+=sim;
-    if(this.rig.mode==='cue'&&prev<.41&&this.stroke>=.41){this.rig.switch('table');this.notify();}
+    if(this.rig.mode==='cue'&&prev<.41&&this.stroke>=.41){this.rig.switch('table',{temporary:true});this.notify();}
     const start=this.log.ticks*H;
     let done=false;
     this.clock.advance(sim*(this.skip?6:1),()=>{

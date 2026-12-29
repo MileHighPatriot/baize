@@ -26,14 +26,14 @@ The browser script first opens the standalone file with an empty browser profile
 
 ## Automated test results
 
-**75 passed, zero skipped.**
+**78 passed, zero skipped.**
 
 | Suite | Checks | Coverage |
 | --- | ---: | --- |
 | [Physics](tests/physics.test.js) | 23 | Dimensions, straight and 30° cuts, momentum, energy loss, throw, slide-to-roll, spin decay, cue impulse, draw, follow, stun, English, speed-dependent banks, hanging balls, jaw rattles, capture, combinations, frozen cushions, break spread and pacing, natural stopping and spin in place, grazing at 130 m/s, calibration and replay determinism |
 | [Rules](tests/rules.test.js) | 20 | Rack permutations, ordinary and illegal breaks, scratches and restricted hand, spotting, calls, safety, incidental pots, open and assigned first contact, split hits, no rail, group assignment, 8-ball outcomes, practice and computer planning |
-| [Session](tests/session.test.js) | 12 | Shot interlocks, pause, 6× playback, placement and cancel, retry, fixed drills, bot turns and complete games at each skill, manual calls, cue clearance and audio sample integrity |
-| [Camera](tests/camera.test.js) | 3 | Framing, cue clearance at heights and zoom limits, inverse mapping from screen to cloth, bounded panning and home reset |
+| [Session](tests/session.test.js) | 14 | Cue view on new racks, camera choices across shots, shot interlocks, pause, 6× playback, placement and cancel, retry, fixed drills, bot turns and complete games at each skill, manual calls, cue clearance and audio sample integrity |
+| [Camera](tests/camera.test.js) | 4 | Default view, orbit selection, framing, cue clearance at heights and zoom limits, inverse mapping from screen to cloth, bounded panning and home reset |
 | [Phone helper](tests/phone.test.js) | 2 | Private IPv4 selection, temporary game path and rejection of other paths or methods |
 | [Sound](tests/sound.test.js) | 7 | Silent preparation, deferred playback, blocked audio, roll levels by speed, silent rest and drop, seamless texture, stereo balance, impact energy and decay |
 | [Shot preview](tests/preview.test.js) | 8 | Default guide, immutable live state, underhit and stop, straight shots, cuts with throw, one bank, English, combinations, clustered break and shot locks |
@@ -48,6 +48,7 @@ The browser script first opens the standalone file with an empty browser profile
 
 ### Play and presentation checks
 
+* Chrome and phone-sized WebKit opened the break, practice drills and rematches in Cue view. The camera pulled back during the break, then returned to Cue. A switch to Overhead during the bank shot persisted through Retry. Both engines returned to Cue after canceling placement, restarting a drill or reloading. Also checked portrait and landscape layouts and the reduced-motion setting.
 * Two full local racks finished through visible controls in the final repeatable run. Chrome took 11 shots and mobile WebKit took 9. Both reached the correct result screen, showed one history entry per completed shot and opened a rematch with Player 2 breaking. These were different input sequences, including different touch rounding. The frame-independence check uses identical simulation inputs.
 * Tested opening break, explicit call and safety, a weak illegal break, accepted layout, subsequent foul, restricted and unrestricted placement, cancellation, scratch logic, new rack, practice retry, switching game modes and changing settings.
 * Checked Table, Cue and Overhead views, preserving aim during camera switches, right-drag orbit, wheel zoom, arrow nudges, drag backswing, spin and lift, number overlays, guide levels, reduced motion, alternate cloth, pause during an active shot, mute and restart. A separate Chrome multi-touch run verified pinch zoom, two-finger orbit, dragging the white and dragging the spin point without firing.
